@@ -78,6 +78,5 @@
       ],
       "imagen": "https://images.wikidexcdn.net/mwuploads/esssbwiki/thumb/2/26/latest/20230218142913/Koopa_paratroopa_Iliustraci%C3%B3n.png/1200px-Koopa_paratroopa_Iliustraci%C3%B3n.png"
     }
-  ],
-  "$schema": "./node_modules/json-server/schema.json"
+  ]
 }
