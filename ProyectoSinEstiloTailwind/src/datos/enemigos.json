@@ -1,0 +1,49 @@
+{
+  "enemigos": [
+    {
+      "id": "1",
+      "nombre": "Goomba",
+      "ataque": 5,
+      "vida": 10,
+      "volador": false,
+      "territorio": "Llanura",
+      "debilidades": ["Salto", "Fuego"]
+    },
+    {
+      "id": "2",
+      "nombre": "Koopa Troopa",
+      "ataque": 8,
+      "vida": 15,
+      "volador": false,
+      "territorio": "Llanura",
+      "debilidades": ["Salto", "Fuego"]
+    },
+    {
+      "id": "3",
+      "nombre": "Piranha Plant",
+      "ataque": 12,
+      "vida": 20,
+      "volador": false,
+      "territorio": "Tuberias",
+      "debilidades": ["Fuego", "Hielo"]
+    },
+    {
+      "id": "4",
+      "nombre": "Boo",
+      "ataque": 7,
+      "vida": 8,
+      "volador": true,
+      "territorio": "Mansion",
+      "debilidades": ["Luz"]
+    },
+    {
+      "id": "5",
+      "nombre": "Thwomp",
+      "ataque": 25,
+      "vida": 80,
+      "volador": false,
+      "territorio": "Castillo",
+      "debilidades": ["Fuego", "Agua"]
+    }
+  ]
+}

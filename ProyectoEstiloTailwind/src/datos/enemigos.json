@@ -1,0 +1,83 @@
+{
+  "enemigos": [
+    {
+      "nombre": "Goomba",
+      "ataque": 6,
+      "vida": 10,
+      "volador": false,
+      "territorio": "Llanura",
+      "debilidades": [
+        "Salto",
+        "Fuego"
+      ],
+      "imagen": "https://www.mariowiki.com/images/7/7d/SMBW_Goomba.png?3f6be",
+      "id": "1"
+    },
+    {
+      "id": "2",
+      "nombre": "Koopa Troopa",
+      "ataque": 8,
+      "vida": 15,
+      "volador": false,
+      "territorio": "Llanura",
+      "debilidades": [
+        "Salto",
+        "Fuego"
+      ],
+      "imagen": "https://mario.wiki.gallery/images/5/54/MLSSBMBigKoopaTroopa.png"
+    },
+    {
+      "id": "3",
+      "nombre": "Piranha Plant",
+      "ataque": 12,
+      "vida": 20,
+      "volador": false,
+      "territorio": "Tuberias",
+      "debilidades": [
+        "Fuego",
+        "Hielo"
+      ],
+      "imagen": "https://mario.wiki.gallery/images/6/6a/Big_Fire_Piranha_Plant_NSMB2_Prima.jpg"
+    },
+    {
+      "id": "4",
+      "nombre": "Boo",
+      "ataque": 7,
+      "vida": 8,
+      "volador": true,
+      "territorio": "Mansion",
+      "debilidades": [
+        "Luz"
+      ],
+      "imagen": "https://mario.wiki.gallery/images/1/18/Big_Boo_SM3DW_Prima.jpg"
+    },
+    {
+      "id": "5",
+      "nombre": "Thwomp",
+      "ataque": 25,
+      "vida": 80,
+      "volador": false,
+      "territorio": "Castillo",
+      "debilidades": [
+        "Fuego",
+        "Agua"
+      ],
+      "imagen": "https://mario.wiki.gallery/images/b/bc/Big_Thwomp_NSMB2_Prima.jpg"
+    },
+    {
+      "id": "6",
+      "nombre": "Koopa Volador",
+      "ataque": 10,
+      "vida": 12,
+      "volador": true,
+      "territorio": "Castillo",
+      "debilidades": [
+        "Salto",
+        "Fuego",
+        "Hielo"
+      ],
+      "imagen": "https://images.wikidexcdn.net/mwuploads/esssbwiki/thumb/2/26/latest/20230218142913/Koopa_paratroopa_Iliustraci%C3%B3n.png/1200px-Koopa_paratroopa_Iliustraci%C3%B3n.png"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
