@@ -1,4 +1,4 @@
-import React, { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { Enemigo, NuevoEnemigo } from "./tipos.ts";
 import Buscador from "./componentes/Buscador";
 import { EnemigoModal, EnemigosFila } from './componentes/EnemigosForm.tsx';
@@ -6,6 +6,8 @@ import CardEnemigos from './componentes/CardEnemigos.tsx';
 import { conEmoji, textoVolador } from "./utils/debilidades";
 import ImagenEnemigo from "./componentes/ImagenEnemigo";
 import { ESTILO_TERRITORIO, ESTILO_TERRITORIO_POR_DEFECTO } from "./utils/territorios";
+import { useEnemigos } from "./hooks/useEnemigos";
+
 interface ModalProps {
   abierto: boolean;
   onCerrar: () => void;
@@ -210,9 +212,11 @@ const COLUMNAS_ENEMIGOS: Columna<Enemigo>[] = [
 
 
 export function GestorMarioBros() {
-  const [enemigos, setEnemigos] = useState<Enemigo[]>([]);
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    enemigos, cargando, error, errorAccion,
+    recargar, crear, actualizar, borrar, cerrarErrorAccion,
+  } = useEnemigos();
+
   const [editando, setEditando] = useState<Enemigo | null>(null);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [busqueda, setBusqueda] = useState("");
@@ -220,9 +224,7 @@ export function GestorMarioBros() {
     () => localStorage.getItem("vistaCard") === "true"
   );
   const conTailwind = true;
-  useEffect(() => {
-    localStorage.setItem("conTailwind", String(conTailwind));
-  }, [conTailwind]);
+
   useEffect(() => {
     localStorage.setItem("vistaCard", String(vistaCard));
   }, [vistaCard]);
@@ -236,97 +238,62 @@ export function GestorMarioBros() {
           e.territorio.toLowerCase().includes(busqueda.toLowerCase()),
       );
 
-  // §15.2.1: carga inicial con fetch + AbortController
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function cargar(): Promise<void> {
-      setCargando(true);
-      setError(null);
-      try {
-        const res = await fetch("http://localhost:3000/enemigos", {
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(`Error ${res.status}`);
-        setEnemigos((await res.json()) as Enemigo[]);
-      } catch (err) {
-        if (err instanceof Error && err.name !== "AbortError") {
-          setError(err.message);
-        }
-      } finally {
-        setCargando(false);
-      }
-    }
-
-    void cargar();
-    return () => controller.abort();
-  }, []);
-
   function abrirNueva(): void {
     setEditando(null);
     setModalAbierto(true);
   }
-  async function borrar(id: number): Promise<void> {
-    try {
-      const res = await fetch(`http://localhost:3000/enemigos/${id}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) throw new Error(`Error ${res.status}`);
-      setEnemigos(prev => prev.filter(e => e.id !== id));
-    } catch (err) {
-      console.error("No se pudo borrar el enemigo:", err);
-    }
-  }
+
   function abrirEditar(enemigo: Enemigo): void {
     setEditando(enemigo);
     setModalAbierto(true);
   }
 
-  async function guardar(datos: NuevoEnemigo): Promise<void> {
-    try {
-      if (editando) {
-        const res = await fetch(`http://localhost:3000/enemigos/${editando.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(datos),
-        });
-        if (!res.ok) throw new Error(`Error ${res.status}`);
-        const actualizado = (await res.json()) as Enemigo;
-        setEnemigos(prev => prev.map(e => (e.id === actualizado.id ? actualizado : e)));
-      } else {
-        const res = await fetch("http://localhost:3000/enemigos", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(datos),
-        });
-        if (!res.ok) throw new Error(`Error ${res.status}`);
-        const nuevo = (await res.json()) as Enemigo;
-        setEnemigos(prev => [...prev, nuevo]);
-      }
-      setModalAbierto(false);
-      setEditando(null);
-    } catch (err) {
-      console.error("No se pudo guardar el enemigo:", err);
-    }
+  function cerrarModal(): void {
+    setModalAbierto(false);
+    setEditando(null);
   }
 
+  async function guardar(datos: NuevoEnemigo): Promise<void> {
+    const ok = editando ? await actualizar(editando.id, datos) : await crear(datos);
+    if (ok) cerrarModal();
+  }
 
-  if (cargando) return <p>Cargando…</p>;
-  if (error) return <p>Error: {error}</p>;
-
-  const claseBoton = conTailwind
-    ? "rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-    : "";
+  const claseBoton =
+    "rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
   return (
-    <div className={conTailwind ? "mx-auto max-w-5xl px-4 py-6" : ""}>
-      <h1
-        className={conTailwind ? "w-full text-center text-3xl font-bold text-slate-900 mb-6" : ""}
-        style={conTailwind ? undefined : { width: "100%", textAlign: "center", fontSize: "2rem", fontWeight: "bold", margin: "1rem 0" }}
-      >
+    <div className="mx-auto max-w-5xl px-4 py-6">
+      <h1 className="mb-6 w-full text-center text-3xl font-bold text-slate-900">
         Gestor Mario Bros
       </h1>
-      <section aria-label="Acciones" className="flex flex-wrap items-center gap-3 mb-4">
+
+      {error && (
+        <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{error}</span>
+          <button type="button" onClick={recargar}
+            className="rounded-md bg-red-600 px-3 py-1 font-medium text-white hover:bg-red-700">
+            Reintentar
+          </button>
+        </div>
+      )}
+
+      {errorAccion && (
+        <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{errorAccion}</span>
+          <button type="button" onClick={cerrarErrorAccion}
+            className="rounded-md px-3 py-1 font-medium text-red-700 hover:bg-red-100">
+            Cerrar
+          </button>
+        </div>
+      )}
+
+      {cargando && (
+        <p role="status" aria-live="polite" className="mb-4 text-sm text-slate-500">
+          Cargando enemigos…
+        </p>
+      )}
+
+      <section aria-label="Acciones" className="mb-4 flex flex-wrap items-center gap-3">
         <Buscador
           placeholder={"Busqueda por nombre o territorio"}
           value={busqueda}
@@ -336,43 +303,48 @@ export function GestorMarioBros() {
         <button type="button" onClick={() => setVistaCard(v => !v)} className={claseBoton}>
           {vistaCard ? "Ver como tabla" : "Ver como cards"}
         </button>
-        <button type="button" onClick={abrirNueva} className={claseBoton}>
-          Nuevo Enemigo
-        </button>
       </section>
+
       {vistaCard ? (
-        <div className={conTailwind ? "grid grid-cols-1 md:grid-cols-3 gap-4 mt-4" : ""}>
-          {enemigosFiltrados.map(e => (
-            <CardEnemigos
-              key={e.id}
-              e={e}
-              onEditar={abrirEditar}
-              onEliminar={borrar}
-              conEstilo={conTailwind}
-            />
-          ))}
-        </div>
+        enemigosFiltrados.length === 0 ? (
+          <p className="py-8 text-center text-slate-500">No hay enemigos que mostrar.</p>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {enemigosFiltrados.map(e => (
+              <CardEnemigos
+                key={e.id}
+                e={e}
+                onEditar={abrirEditar}
+                onEliminar={borrar}
+                conEstilo={conTailwind}
+              />
+            ))}
+          </div>
+        )
       ) : (
         <Tabla
           datos={enemigosFiltrados}
           columnas={COLUMNAS_ENEMIGOS}
-          keyExtractor={(e) => e.id}
+          keyExtractor={e => e.id}
           onBorrar={borrar}
           onEditar={abrirEditar}
           conEstilo={conTailwind}
         />
       )}
 
-      <br />
+      <div className="mt-6">
+        <button type="button" onClick={abrirNueva} className={claseBoton}>
+          Nuevo Enemigo
+        </button>
+      </div>
 
       <EnemigoModal
         abierto={modalAbierto}
         inicial={editando}
-        onCerrar={() => setModalAbierto(false)}
+        onCerrar={cerrarModal}
         onGuardar={guardar}
         conEstilo={conTailwind}
       />
     </div>
   );
-
 }
